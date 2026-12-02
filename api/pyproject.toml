@@ -1,0 +1,96 @@
+[project]
+name = "music-recomendator-api"
+version = "0.1.0"
+description = "Applicação de recomendação de músicas utilizando FastAPI, LightGBM e Neo4j."
+readme = "README.md"
+authors = [
+    { name = "Eric Gomes", email = "ericdsdev@gmail.com" }
+]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi[standard]>=0.165.0",
+    "lightgbm>=4.7.0",
+    "neo4j>=6.4.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pydantic-settings>=2.16.3",
+    "scikit-learn>=1.9.1",
+]
+
+[project.scripts]
+music-recomendator-api = "music_recomendator_api:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "taskipy>=1.14.1",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "__pycache__",
+    ".mypy_cache",
+    ".pytest_cache",
+    "artifacts",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle (erros de estilo PEP 8)
+    "W",     # pycodestyle (avisos de estilo PEP 8)
+    "F",     # pyflakes (variáveis não usadas, imports quebrados)
+    "I",     # isort (ordenação automática de imports)
+    "B",     # flake8-bugbear (pega bugs lógicos comuns)
+    "UP",    # pyupgrade (moderniza sintaxe para Python 3.14)
+    "ASYNC", # flake8-async (previne bloqueios no event loop do FastAPI)
+    "FAST",  # regras específicas de boas práticas do FastAPI
+    "NPY",   # regras específicas para NumPy
+    "PD",    # regras específicas para Pandas
+]
+
+ignore = [
+    "E501",  # ignora warnings de linhas muito longas
+    "W191",  # ignora warnings de indentação com tabulação
+    "E116",  # ignora warnings de indentação com tabulação
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "tab"
+
+[tool.mypy]
+python_version = ">=3.14,<3.15"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-v --cov=app --cov-report=term-missing"
+
+[tool.taskipy.tasks]
+lint = "ruff check --fix . && ruff format ."
+typecheck = "mypy app"
+test = "pytest"
+check = "task lint && task typecheck && task test"
+dev = "fastapi dev app/main.py"
